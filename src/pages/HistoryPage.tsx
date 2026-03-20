@@ -2,20 +2,7 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { CheckCircle2, AlertTriangle, ChevronRight, Loader2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
-
-interface ScanRecord {
-  id: string;
-  created_at: string;
-  crop: string | null;
-  is_healthy: boolean;
-  disease_name: string | null;
-  confidence: string | null;
-  severity: string | null;
-  description: string | null;
-  treatment: string[] | null;
-  prevention: string[] | null;
-}
+import { getLocalScanHistory, ScanRecord } from "@/lib/scanHistory";
 
 const HistoryPage = () => {
   const navigate = useNavigate();
@@ -23,16 +10,9 @@ const HistoryPage = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchHistory = async () => {
-      const { data } = await supabase
-        .from("scan_history")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(20);
-      setRecords((data as ScanRecord[]) || []);
-      setLoading(false);
-    };
-    fetchHistory();
+    const storedHistory = getLocalScanHistory();
+    setRecords(storedHistory);
+    setLoading(false);
   }, []);
 
   return (

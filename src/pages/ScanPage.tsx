@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Camera, Upload, X, Loader2, ChevronDown } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { appendLocalScanHistory, createLocalScanRecord } from "@/lib/scanHistory";
 import { useToast } from "@/hooks/use-toast";
 
 const CROP_OPTIONS = [
@@ -80,6 +81,19 @@ const ScanPage = () => {
         latitude: userLocation?.lat ?? null,
         longitude: userLocation?.lng ?? null,
       });
+
+      // Persist to local device so history is device-specific
+      const localRecord = createLocalScanRecord({
+        crop: diagnosis.crop,
+        is_healthy: diagnosis.is_healthy,
+        disease_name: diagnosis.is_healthy ? null : diagnosis.disease_name,
+        confidence: diagnosis.confidence,
+        severity: diagnosis.severity,
+        description: diagnosis.description,
+        treatment: diagnosis.treatment,
+        prevention: diagnosis.prevention,
+      });
+      appendLocalScanHistory(localRecord);
 
       navigate("/results", {
         state: {

@@ -17,9 +17,18 @@ interface MapScan {
   created_at: string;
 }
 
+interface RecentReport {
+  id: string;
+  crop: string | null;
+  disease_name: string | null;
+  severity: string | null;
+  created_at: string;
+}
+
 const DiseaseMapPage = () => {
   const navigate = useNavigate();
   const [scans, setScans] = useState<MapScan[]>([]);
+  const [recentReports, setRecentReports] = useState<RecentReport[]>([]);
   const [loading, setLoading] = useState(true);
   const [center, setCenter] = useState<[number, number]>([0, 20]);
 
@@ -38,6 +47,17 @@ const DiseaseMapPage = () => {
       const typedData = (data as unknown as MapScan[]) || [];
       setScans(typedData);
 
+      // Fetch recent disease reports (all devices, even without coordinates)
+      const { data: recent } = await supabase
+        .from("scan_history")
+        .select("id, crop, disease_name, severity, created_at")
+        .eq("is_healthy", false)
+        .gte("created_at", weekAgo)
+        .order("created_at", { ascending: false })
+        .limit(5);
+
+      setRecentReports((recent as unknown as RecentReport[]) || []);
+
       // Center map on user location or first scan
       try {
         const pos = await new Promise<GeolocationPosition>((resolve, reject) =>
@@ -51,6 +71,7 @@ const DiseaseMapPage = () => {
       }
       setLoading(false);
     };
+
     fetchMapData();
   }, []);
 
@@ -134,26 +155,23 @@ const DiseaseMapPage = () => {
       )}
 
       {/* Recent Reports List */}
-      {scans.filter((s) => !s.is_healthy).length > 0 && (
+      {recentReports.length > 0 && (
         <div className="mt-6">
           <h3 className="font-bold text-sm mb-3">Recent Disease Reports</h3>
           <div className="space-y-2">
-            {scans
-              .filter((s) => !s.is_healthy)
-              .slice(0, 5)
-              .map((scan) => (
-                <div key={scan.id} className="diagnostic-card flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-destructive/10 flex items-center justify-center flex-shrink-0">
-                    <MapPin className="w-4 h-4 text-destructive" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold truncate">{scan.disease_name}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {scan.crop} · {scan.severity} · {new Date(scan.created_at).toLocaleDateString()}
-                    </p>
-                  </div>
+            {recentReports.map((report) => (
+              <div key={report.id} className="diagnostic-card flex items-center gap-3">
+                <div className="w-8 h-8 rounded-full bg-destructive/10 flex items-center justify-center flex-shrink-0">
+                  <MapPin className="w-4 h-4 text-destructive" />
                 </div>
-              ))}
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold truncate">{report.disease_name}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {report.crop} · {report.severity} · {new Date(report.created_at).toLocaleDateString()}
+                  </p>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       )}

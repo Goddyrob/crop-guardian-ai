@@ -1,73 +1,104 @@
-# Welcome to your Lovable project
+# CropGuard AI
 
-## Project info
+CropGuard AI is a web app that helps smallholder farmers detect crop diseases using AI, track scan history per device, and view community disease reports and weather-based risk alerts.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+---
 
-## How can I edit this code?
+## 🚀 Features
 
-There are several ways of editing your application.
+- 📸 Upload or take a photo of a crop leaf and receive an AI diagnosis
+- 🧠 Per-device scan history stored locally (so your history stays with your device)
+- 🌍 Community disease map with recent reports from all users
+- 🌦️ Weather-based disease risk alerts (based on location)
+- 🛠️ Built with modern frontend tooling (React, Vite, Tailwind)
 
-**Use Lovable**
+---
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+## 🧰 Tech stack
 
-Changes made via Lovable will be committed automatically to this repo.
+- **Framework:** React + Vite
+- **Styling:** Tailwind CSS + shadcn/ui
+- **API:** Supabase (database + edge functions)
+- **Local state:** LocalStorage for device-specific scan history
 
-**Use your preferred IDE**
+---
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+## ▶️ Getting started (local development)
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+### 1) Install dependencies
 
-Follow these steps:
+```bash
+npm install
+```
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+### 2) Start dev server
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+```bash
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+Then open the URL printed in the terminal (usually http://localhost:5173).
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+### 3) Build for production
 
-**Use GitHub Codespaces**
+```bash
+npm run build
+```
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+### 4) Run tests
 
-## What technologies are used for this project?
+```bash
+npm test
+```
 
-This project is built with:
+---
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+## 🧩 Configuration (Supabase)
 
-## How can I deploy this project?
+This project expects a Supabase backend for:
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+- Storing scans into `scan_history`
+- Running edge functions (e.g., `detect-disease`, `weather-alerts`)
 
-## Can I connect a custom domain to my Lovable project?
+Configure your Supabase URL and anon key in the `.env` file (for local development) and in your deployment environment (e.g., Netlify Environment Variables).
 
-Yes, you can!
+This repo includes a template file: `.env.example`. Copy it to `.env` and fill in your project values.
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+✅ **Do not commit `.env`** — it is gitignored because it can contain secrets.
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+Example `.env`:
+
+```env
+VITE_SUPABASE_URL=https://<your-project>.supabase.co
+VITE_SUPABASE_ANON_KEY=<your-anon-key>
+```
+
+The repo also includes `supabase/config.toml.example` for local Supabase CLI use.
+- Copy it to `supabase/config.toml` and fill in `project_id`.
+- **Do not commit** the real `supabase/config.toml` file (it contains your Supabase project id).
+
+✅ On Netlify: go to **Site settings → Build & deploy → Environment → Environment variables** and add `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY`.
+
+> ⚠️ If Netlify fails the build due to secrets scanning (a common false positive for public keys), you can add `SECRETS_SCAN_OMIT_KEYS` with the value `VITE_SUPABASE_URL,VITE_SUPABASE_ANON_KEY` in the same place.
+
+---
+
+## 📁 Project structure (key areas)
+
+- `src/pages/` — main screens (scan, history, map, results)
+- `src/integrations/supabase/` — Supabase client + types
+- `src/lib/scanHistory.ts` — local device scan history (LocalStorage)
+- `src/supabase/functions/` — edge functions used by the app
+
+---
+
+## 📝 Notes & customization
+
+- Scan history is stored per-device in localStorage. If you open the app in a different browser or device, history will start empty.
+- Community map uses recent scans from Supabase and includes entries from all users.
+
+---
+
+## ❤️ Contributing
+
+Feel free to open issues or PRs if you want to add features (e.g., user login, more analytics, exporting history, etc.).

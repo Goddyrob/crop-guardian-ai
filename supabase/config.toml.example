@@ -1,0 +1,10 @@
+# Supabase CLI config
+# Copy this to supabase/config.toml for local development.
+
+project_id = "<your-supabase-project-id>"
+
+[functions.detect-disease]
+verify_jwt = false
+
+[functions.weather-alerts]
+verify_jwt = false
